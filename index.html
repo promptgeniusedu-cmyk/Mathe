@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PROMPTEDU Integral Master</title>
+
+    <!-- SYSTEM ARCHITECTURE: Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: {
+                            850: '#151e32',
+                            900: '#0f172a',
+                            950: '#020617',
+                        },
+                        cyan: {
+                            450: '#00b5d8',
+                        },
+                        indigo: {
+                            550: '#6366f1',
+                        },
+                        amber: {
+                            550: '#f59e0b',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'success': 'success 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards',
+                        'shake': 'shake 0.4s ease-in-out',
+                        'reveal': 'reveal 0.5s ease-out forwards',
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                        'breathe': 'breathe 4s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        success: {
+                            '0%': { transform: 'scale(0.95)', opacity: 0.5 },
+                            '100%': { transform: 'scale(1)', opacity: 1 },
+                        },
+                        reveal: {
+                            '0%': { opacity: 0, transform: 'translateY(-10px)' },
+                            '100%': { opacity: 1, transform: 'translateY(0)' },
+                        },
+                        shake: {
+                            '0%, 100%': { transform: 'translateX(0)' },
+                            '25%': { transform: 'translateX(-4px)' },
+                            '75%': { transform: 'translateX(4px)' },
+                        },
+                        glow: {
+                            'from': { boxShadow: '0 0 10px rgba(99, 102, 241, 0.3)' },
+                            'to': { boxShadow: '0 0 20px rgba(99, 102, 241, 0.6)' },
+                        },
+                        breathe: {
+                            '0%, 100%': { transform: 'scale(1)' },
+                            '50%': { transform: 'scale(1.05)' },
+                        }
+                    },
+                    fontFamily: {
+                        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'Liberation Mono', 'Courier New', 'monospace'],
+                        sans: ['system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- SYSTEM CORE: React Ecosystem -->
+    <script type="importmap">
+    {
+        "imports": {
+            "react": "https://esm.sh/react@18.2.0",
+            "react-dom/client": "https://esm.sh/react-dom@18.2.0/client",
+            "lucide-react": "https://esm.sh/lucide-react@0.292.0"
+        }
+    }
+    </script>
+
+
+
+    <!-- RUNTIME: Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        /* BASE PROTOCOLS */
+        body {
+            background-color: #020617;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        /* SCROLLBAR OPTIMIZATION */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #020617;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        /* GLASSMORPHISM UTILS */
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(148, 163, 184, 0.08);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        .math-text {
+            font-feature-settings: "tnum";
+            font-variant-numeric: tabular-nums;
+        }
+
+        input:focus {
+            outline: none;
+        }
+
+        /* Typography for Code Blocks */
+        pre {
+            font-variant-ligatures: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel" data-type="module">
+        import React, { useState, useEffect, useRef } from 'react';
+        import { createRoot } from 'react-dom/client';
+        import {
+            LayoutDashboard, Activity, TrendingUp, Sigma, Clock, Target,
+            Brain, Menu, X, Maximize2, Lock, Unlock, Waves,
+            Car, Calculator, AlertTriangle, ChevronLeft, FunctionSquare,
+            CheckCircle2, XCircle, ArrowRight, Signal, Eye, HelpCircle,
+            AlertCircle, Rocket, Youtube, Globe, Heart, ExternalLink,
+            PlayCircle, BookOpen, Layers, Briefcase, MessageSquare, Mail
+        } from 'lucide-react';
+
+        // --- DATA CORE: PROMPTEDU INTEGRAL MASTER ---
+        const EXAM_META = {
+            title: "PROMPTEDU INTEGRAL MASTER",
+            subtitle: "Level 5: The Final Boss",
+            difficulty: "Endgegner",
+            time: "90 MIN",
+            points: "100 PKT",
+            motto: "THINK BEFORE YOU TYPE"
+        };
+
+        const EXAM_DATA = [
+            // PHASE 0: MISSION BRIEFING (INTRO)
+            {
+                id: "intro",
+                part: "Start",
+                title: "Mission Briefing",
+                points: "-",
+                time: "-",
+                icon: <PlayCircle />,
+                type: "intro", // Custom Render Type
+                scenario: "Willkommen beim Nexus Prüfungsprotokoll.",
+                description: "Dies ist eine vollständige Simulation einer Mathematik-Klausur auf Leistungskurs-Niveau. Du wirst in den Bereichen Analysis, Integralrechnung und Modellierung getestet."
+            },
+
+            // TEIL 1: DAS HANDWERK
+            {
+                id: "1", part: "I. Handwerk", title: "Der Rundum-Schlag", points: 20, time: "15 min", icon: <FunctionSquare />,
+                scenario: "Gegeben ist die Funktion f(x) = 2x³ - 12x² + 18x.",
+                tasks: [
+                    "a) Ableitungen: Bilden Sie f'(x) und f''(x).",
+                    "b) Extremstellen: Berechnen Sie Hoch- und Tiefpunkte.",
+                    "c) Stammfunktion: Bestimmen Sie F(x).",
+                    "d) Integral: Berechnen Sie ∫₀⁴ f(x) dx."
+                ],
+                interactive: {
+                    question: "Kontrolle: Gib das Ergebnis von Aufgabe d) ein:",
+                    placeholder: "Wert für Integral",
+                    correctValue: ["16"],
+                    hint: "Nutze den GTR für ∫f(x)dx von 0 bis 4."
+                },
+                solution: "a) Ableitungen:\nf'(x) = 6x² - 24x + 18\nf''(x) = 12x - 24\n\nb) Extremstellen:\nNotw. Bed: f'(x) = 0\nGTR Poly-Roots: x₁ = 1, x₂ = 3\nHinr. Bed: f''(1) = -12 (<0, HP), f''(3) = 12 (>0, TP)\ny-Werte: f(1)=8, f(3)=0\n-> H(1|8), T(3|0)\n\nc) Stammfunktion:\nAufleiten: Exponent +1, durch neuen Exponenten teilen.\nF(x) = 0,5x⁴ - 4x³ + 9x²\n\nd) Integral:\nF(4) - F(0) = 16 - 0 = 16"
+            },
+            {
+                id: "2", part: "I. Handwerk", title: "Parameter-Suche", points: 10, time: "10 min", icon: <Target />,
+                scenario: "Gegeben ist f(x) = 4x + k.\nDas Integral ∫₀² f(x) dx soll den Wert 20 ergeben.",
+                tasks: ["Bestimmen Sie den exakten Wert für k."],
+                interactive: {
+                    question: "Ergebnis für k:",
+                    placeholder: "k = ?",
+                    correctValue: ["6"],
+                    hint: "Bilde die Stammfunktion F(x) = 2x² + kx und setze F(2)-F(0)=20."
+                },
+                solution: "1. Stammfunktion bilden:\nF(x) = 2x² + kx\n\n2. Integral berechnen:\n∫₀² f(x) dx = F(2) - F(0)\n= (2·2² + k·2) - (0)\n= 8 + 2k\n\n3. Gleichung lösen:\n8 + 2k = 20   |-8\n2k = 12       |:2\nk = 6"
+            },
+
+            // TEIL 2: FLÄCHEN
+            {
+                id: "3", part: "II. Flächen", title: "Fläche mit x-Achse", points: 15, time: "15 min", icon: <AlertTriangle />,
+                scenario: "f(x) = x² - 4x + 3.\nBerechnen Sie die Fläche im Intervall [0; 4].",
+                tasks: ["ACHTUNG: Prüfen Sie auf Nullstellen im Intervall!"],
+                interactive: {
+                    question: "Flächeninhalt A (Maßzahl):",
+                    placeholder: "A = ?",
+                    correctValue: ["4"],
+                    hint: "Nullstellen liegen bei 1 und 3. Du musst Teilflächen addieren oder die Betragsfunktion nutzen."
+                },
+                solution: "1. Nullstellen prüfen:\nx² - 4x + 3 = 0 -> x₁=1, x₂=3\nBeide liegen im Intervall [0;4]! Achtung Vorzeichenwechsel.\n\n2. Berechnung (Elegant mit GTR):\nEingabe: ∫₀⁴ |x² - 4x + 3| dx\n(Taste: OPTN -> NUM -> Abs)\n\nErgebnis A = 4 FE."
+            },
+            {
+                id: "4", part: "II. Flächen", title: "Fläche zw. Graphen", points: 15, time: "15 min", icon: <Activity />,
+                scenario: "Zwei Parabeln begrenzen eine Fläche:\nf(x) = -0,5x² + 5 (oben)\ng(x) = 0,5x² - 3 (unten)",
+                tasks: [
+                    "a) Bestimmen Sie die Schnittpunkte.",
+                    "b) Berechnen Sie den Inhalt der eingeschlossenen Fläche."
+                ],
+                interactive: {
+                    question: "Flächeninhalt (auf 2 Dezimalen):",
+                    placeholder: "z.B. 25.50",
+                    correctValue: ["30.17", "30,17"],
+                    hint: "Schnittpunkte bei ±2.83. Integral der Differenzfunktion f(x)-g(x)."
+                },
+                solution: "a) Schnittpunkte (f=g):\n-0,5x² + 5 = 0,5x² - 3\n-x² = -8\nx² = 8 -> x ≈ ±2,83\n\nb) Fläche:\nDifferenzfunktion d(x) = f(x) - g(x) = -x² + 8\nIntegral von -2,83 bis 2,83 über (-x² + 8)\n\nErgebnis A ≈ 30,17 FE."
+            },
+
+            // TEIL 3: ANWENDUNGEN
+            {
+                id: "5", part: "III. Anwendung", title: "Hochwasser-Schutz", points: 25, time: "20 min", icon: <Waves />,
+                scenario: "Zuflussrate f(t) = -20t³ + 120t² (in m³/h).\nZeitraum 0 ≤ t ≤ 6. Startbestand = 500 m³.",
+                tasks: [
+                    "a) Gesamtmenge nach 6h?",
+                    "b) Wann ist die Rate maximal?",
+                    "c) Durchschnittlicher Zufluss?",
+                    "d) Formel für Füllstand B(t)?"
+                ],
+                interactive: {
+                    question: "a) Gesamtmenge (m³) nach 6h:",
+                    placeholder: "Wert eingeben",
+                    correctValue: ["4320"],
+                    hint: "Rate integrieren = Menge. Berechne das Integral von 0 bis 6."
+                },
+                solution: "a) Gesamtmenge:\n∫₀⁶ (-20t³ + 120t²) dt = 4320 m³\n\nb) Max. Rate (Hochpunkt von f):\nf'(t) = -60t² + 240t = 0\nt( -60t + 240 ) = 0 -> t=0, t=4.\nMax bei t=4 h (Rate: 640 m³/h)\n\nc) Durchschnitt:\nGesamtmenge / Zeit = 4320 / 6 = 720 m³/h\n\nd) Füllstand (Explizite Funktion):\nB(t) = Start + Zufluss = 500 + ∫₀ᵗ (-20u³ + 120u²) du\nStammfunktion im Intervall [0, t] bilden:\n[-5u⁴ + 40u³] von 0 bis t\n\n-> B(t) = -5t⁴ + 40t³ + 500"
+            },
+            {
+                id: "6", part: "III. Anwendung", title: "Die Testfahrt", points: 15, time: "15 min", icon: <Car />,
+                scenario: "Geschwindigkeit v(t) = 1,2t² (m/s).",
+                tasks: [
+                    "a) Strecke nach 5 Sekunden?",
+                    "b) Wann sind genau 100m zurückgelegt?"
+                ],
+                interactive: {
+                    question: "a) Strecke nach 5s (in m):",
+                    placeholder: "Strecke in m",
+                    correctValue: ["50"],
+                    hint: "Strecke = Integral der Geschwindigkeit. ∫v(t)dt von 0 bis 5."
+                },
+                solution: "a) Strecke:\nStammfunktion F(t) = 0,4t³\nF(5) - F(0) = 0,4 · 125 = 50 Meter.\n\nb) Zeitpunkt gesucht (obere Grenze x):\n∫₀ˣ 1,2t² dt = 100\n0,4x³ = 100    | :0,4\nx³ = 250       | ³√\nx ≈ 6,3 Sekunden."
+            },
+
+            // PHASE 7: FINALE / OUTRO
+            {
+                id: "7",
+                part: "Extra",
+                title: "The Nexus Protocol",
+                points: "∞",
+                time: "∞",
+                icon: <Rocket />,
+                type: "outro", // Custom Render Type
+                scenario: "Systemanalyse abgeschlossen. Die Rechenleistung wurde erfolgreich maximiert.",
+                links: {
+                    youtube: "https://www.youtube.com/@PromtEdu/videos",
+                    website: "https://promptgeniusedu-cmyk.github.io/PromptEdu/",
+                    bwl: "https://promptgeniusedu-cmyk.github.io/Bwl-Kb3/", // <-- KORRIGIERTER LINK OHNE '7'
+                    survey: "https://docs.google.com/forms/d/e/1FAIpQLSfmDeAJu3NBRFtNDmdhjk2aGsbeYpH-ql_1plUL4F4FmPQklA/viewform?usp=dialog",
+                    email: "prompteduj@gmail.com"
+                }
+            }
+        ];
+
+        // --- COMPONENTS ---
+
+        const BrandingLogo = ({ className, large = false }) => {
+            const [error, setError] = useState(false);
+            if (error) return <div className={`font-black tracking-tighter text-indigo-400 flex items-center gap-1 ${className}`}>PROMPT<span className="text-white">EDU</span></div>;
+            return (
+                <img
+                    src="logo.png"
+                    alt="Logo"
+                    className={`object-contain ${className} ${large ? 'drop-shadow-[0_0_25px_rgba(99,102,241,0.5)]' : ''}`}
+                    onError={() => setError(true)}
+                />
+            );
+        };
+
+        const ProgressBar = ({ total, solved }) => {
+            const percentage = Math.round((solved / (total - 2)) * 100); // -2 (Intro & Outro)
+            return (
+                <div className="w-full max-w-xs hidden md:block group">
+                    <div className="flex justify-between text-[10px] uppercase tracking-widest text-slate-400 mb-1 group-hover:text-indigo-400 transition-colors">
+                        <span>System Mastery</span>
+                        <span>{Math.max(0, Math.min(100, percentage))}%</span>
+                    </div>
+                    <div className="h-1 bg-slate-800 rounded-full overflow-hidden">
+                        <div
+                            className="h-full bg-gradient-to-r from-indigo-600 to-cyan-400 transition-all duration-1000 ease-out shadow-[0_0_15px_rgba(99,102,241,0.6)]"
+                            style={{ width: `${Math.max(0, Math.min(100, percentage))}%` }}
+                        ></div>
+                    </div>
+                </div>
+            );
+        }
+
+        const InteractiveInput = ({ interactive, onSolved, onReveal, status }) => {
+            const [input, setInput] = useState("");
+            const [localStatus, setLocalStatus] = useState("idle");
+            const inputRef = useRef(null);
+
+            const handleCheck = () => {
+                const cleanInput = input.trim().replace(',', '.');
+                if (interactive.correctValue.includes(cleanInput)) {
+                    setLocalStatus("success");
+                    onSolved();
+                } else {
+                    setLocalStatus("error");
+                    setTimeout(() => setLocalStatus("idle"), 800);
+                }
+            };
+
+            const handleGiveUp = () => {
+                setLocalStatus("revealed");
+                onReveal();
+            };
+
+            if (status === 'solved') {
+                return (
+                    <div className="bg-emerald-500/10 border border-emerald-500/30 p-4 rounded-xl flex items-center justify-between animate-success">
+                        <div className="flex items-center gap-3">
+                            <CheckCircle2 className="text-emerald-400" />
+                            <div>
+                                <div className="text-emerald-300 font-mono font-bold text-sm tracking-wider">SYSTEM VALIDIERT</div>
+                                <div className="text-emerald-500/60 text-xs">Lösungsweg freigeschaltet</div>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (status === 'revealed') {
+                return (
+                    <div className="bg-amber-500/10 border border-amber-500/30 p-4 rounded-xl flex items-center justify-between animate-reveal">
+                        <div className="flex items-center gap-3">
+                            <Eye className="text-amber-400" />
+                            <div>
+                                <div className="text-amber-300 font-mono font-bold text-sm tracking-wider">LÖSUNG AUFGEDECKT</div>
+                                <div className="text-amber-500/60 text-xs">Keine Punkte vergeben</div>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div className={`mt-6 p-1 rounded-xl bg-slate-900/40 border transition-all duration-300 ${localStatus === 'error' ? 'border-red-500 animate-shake bg-red-900/10' : 'border-slate-700 focus-within:border-indigo-500 focus-within:bg-slate-900/80 focus-within:shadow-[0_0_20px_rgba(99,102,241,0.15)]'}`}>
+                    <div className="p-4">
+                        <label className="block text-xs uppercase tracking-widest text-slate-500 mb-3 flex items-center gap-2">
+                            <Target size={12} /> {interactive.question}
+                        </label>
+                        <div className="flex flex-col sm:flex-row gap-3">
+                            <div className="relative flex-1">
+                                <input
+                                    ref={inputRef}
+                                    type="text"
+                                    value={input}
+                                    onChange={(e) => setInput(e.target.value)}
+                                    placeholder={interactive.placeholder}
+                                    className="w-full bg-slate-950/50 border border-slate-700 rounded-lg px-4 py-3 font-mono text-white placeholder-slate-600 focus:border-indigo-500 focus:bg-slate-950 transition-all"
+                                    onKeyDown={(e) => e.key === 'Enter' && handleCheck()}
+                                />
+                                {localStatus === 'error' && (
+                                    <div className="absolute right-3 top-3.5 text-red-500 animate-pulse">
+                                        <AlertCircle size={18} />
+                                    </div>
+                                )}
+                            </div>
+                            <div className="flex gap-2">
+                                <button
+                                    onClick={handleCheck}
+                                    className="bg-indigo-600 hover:bg-indigo-500 text-white px-6 py-2 rounded-lg transition-colors font-bold shadow-lg shadow-indigo-900/20 active:scale-95 transform duration-100 flex items-center justify-center gap-2"
+                                >
+                                    <span>Prüfen</span>
+                                    <ArrowRight size={16} />
+                                </button>
+                            </div>
+                        </div>
+
+                        <div className="mt-3 flex justify-between items-center">
+                            <div className={`text-xs transition-colors duration-300 ${localStatus === 'error' ? 'text-red-400' : 'text-slate-600'}`}>
+                                {localStatus === 'error' ? interactive.hint : "Tippe das Ergebnis ein (Komma oder Punkt)"}
+                            </div>
+                            <button
+                                onClick={handleGiveUp}
+                                className="text-[10px] uppercase tracking-wider text-slate-600 hover:text-amber-400 transition-colors flex items-center gap-1 py-1 px-2 hover:bg-slate-800 rounded"
+                            >
+                                <HelpCircle size={10} />
+                                Lösung zeigen
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const GlassCard = ({ children, className = "" }) => (
+            <div className={`glass-panel rounded-xl overflow-hidden transition-all duration-500 ${className}`}>
+                {children}
+            </div>
+        );
+
+        const FocusModal = ({ isOpen, onClose, title, children }) => {
+            if (!isOpen) return null;
+            return (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+                    <div className="absolute inset-0 bg-slate-950/95 backdrop-blur-md transition-opacity duration-300" onClick={onClose}></div>
+                    <div className="relative w-full max-w-5xl h-[85vh] bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-reveal">
+                        <div className="flex justify-between items-center p-6 border-b border-slate-800 bg-slate-900">
+                            <h2 className="text-2xl font-bold text-white flex items-center gap-3">
+                                <Maximize2 className="text-indigo-400" /> {title}
+                            </h2>
+                            <div className="flex items-center gap-4">
+                                <BrandingLogo className="h-8 hidden sm:block" />
+                                <button onClick={onClose} className="p-2 hover:bg-slate-800 rounded-lg text-slate-400 hover:text-white"><X size={28} /></button>
+                            </div>
+                        </div>
+                        <div className="flex-1 overflow-y-auto p-8 text-lg font-mono leading-relaxed">
+                            {children}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- MAIN APPLICATION ---
+
+        function App() {
+            const [activeTab, setActiveTab] = useState(EXAM_DATA[0].id);
+            const [isSidebarOpen, setSidebarOpen] = useState(true);
+            const [isMobile, setIsMobile] = useState(false);
+            const [zoomContent, setZoomContent] = useState(null);
+
+            const [taskStatus, setTaskStatus] = useState({});
+
+            const handleStatusChange = (id, status) => {
+                setTaskStatus(prev => ({
+                    ...prev,
+                    [id]: status
+                }));
+            };
+
+            const solvedCount = Object.values(taskStatus).filter(s => s === 'solved').length;
+
+            useEffect(() => {
+                const handleResize = () => {
+                    const mobile = window.innerWidth < 1024;
+                    setIsMobile(mobile);
+                    if (mobile) setSidebarOpen(false);
+                    else setSidebarOpen(true);
+                };
+                handleResize();
+                window.addEventListener('resize', handleResize);
+                return () => window.removeEventListener('resize', handleResize);
+            }, []);
+
+            const currentTask = EXAM_DATA.find(t => t.id === activeTab);
+            const parts = [...new Set(EXAM_DATA.map(item => item.part))];
+            const currentStatus = taskStatus[currentTask.id];
+            const isOutro = currentTask.type === 'outro';
+            const isIntro = currentTask.type === 'intro';
+
+            const sidebarClasses = `
+                fixed top-0 left-0 h-full z-40 bg-slate-950 border-r border-slate-800 
+                transition-transform duration-300 ease-in-out shadow-2xl
+                ${isMobile ? 'w-80' : 'w-72'}
+                ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}
+            `;
+
+            return (
+                <div className="min-h-screen flex flex-col lg:flex-row relative math-text selection:bg-indigo-500/30">
+
+                    {/* MOBILE OVERLAY BACKDROP */}
+                    {isMobile && isSidebarOpen && (
+                        <div
+                            className="fixed inset-0 bg-black/80 z-30 backdrop-blur-sm"
+                            onClick={() => setSidebarOpen(false)}
+                        ></div>
+                    )}
+
+                    {/* SIDEBAR */}
+                    <aside className={sidebarClasses}>
+                        <div className="p-6 border-b border-slate-800 flex justify-between items-center h-20 bg-slate-900/50">
+                            <div className="flex items-center gap-3">
+                                <BrandingLogo className="h-8 w-auto" />
+                            </div>
+                            {isMobile && (
+                                <button onClick={() => setSidebarOpen(false)} className="text-slate-400 hover:text-white">
+                                    <X />
+                                </button>
+                            )}
+                        </div>
+
+                        <div className="p-4 overflow-y-auto h-[calc(100vh-140px)] space-y-8">
+                            {parts.map((part, idx) => (
+                                <div key={idx}>
+                                    <h3 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest px-3 mb-3 flex items-center gap-2">
+                                        <div className="h-px bg-slate-800 flex-1"></div>
+                                        {part}
+                                    </h3>
+                                    <div className="space-y-2">
+                                        {EXAM_DATA.filter(t => t.part === part).map(task => {
+                                            const status = taskStatus[task.id];
+                                            const isTaskOutro = task.type === 'outro';
+                                            const isTaskIntro = task.type === 'intro';
+                                            return (
+                                                <button
+                                                    key={task.id}
+                                                    onClick={() => { setActiveTab(task.id); if (isMobile) setSidebarOpen(false); }}
+                                                    className={`w-full text-left px-3 py-3 rounded-lg text-sm font-medium transition-all flex items-center gap-3 border group relative overflow-hidden ${activeTab === task.id
+                                                        ? isTaskOutro || isTaskIntro ? 'bg-indigo-600 border-indigo-400 text-white shadow-lg' : 'bg-indigo-900/30 border-indigo-500/50 text-white shadow-[0_0_15px_rgba(99,102,241,0.2)]'
+                                                        : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+                                                        }`}
+                                                >
+                                                    <span className={`font-mono text-xs ${activeTab === task.id ? 'text-white' : 'text-slate-600 group-hover:text-slate-400'}`}>{isTaskOutro || isTaskIntro ? '•' : task.id + '.'}</span>
+                                                    <span className="truncate flex-1">{task.title}</span>
+
+                                                    {status === 'solved' && <CheckCircle2 size={14} className="text-emerald-500" />}
+                                                    {status === 'revealed' && <Eye size={14} className="text-amber-500/70" />}
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        <div className="absolute bottom-0 w-full p-4 border-t border-slate-800 bg-slate-950 text-[10px] text-slate-500 font-mono text-center tracking-widest">
+                            PROMPTEDU • V.9.1
+                        </div>
+                    </aside>
+
+
+                    {/* MAIN CONTENT AREA */}
+                    <main className={`flex-1 transition-all duration-300 min-h-screen flex flex-col ${!isMobile && isSidebarOpen ? 'ml-72' : 'ml-0'}`}>
+
+                        {/* TOP NAVIGATION BAR */}
+                        <header className="sticky top-0 z-20 bg-slate-950/80 backdrop-blur-md border-b border-slate-800 px-6 h-20 flex items-center justify-between">
+                            <div className="flex items-center gap-4">
+                                <button
+                                    onClick={() => setSidebarOpen(!isSidebarOpen)}
+                                    className="p-2 hover:bg-slate-800 rounded-lg text-slate-200 transition-colors"
+                                >
+                                    {isSidebarOpen ? <ChevronLeft /> : <Menu />}
+                                </button>
+                                <h1 className="text-xl font-bold tracking-tight text-white hidden sm:block">
+                                    {EXAM_META.title}
+                                </h1>
+                            </div>
+
+                            {!isOutro && !isIntro && <ProgressBar total={EXAM_DATA.length} solved={solvedCount} />}
+
+                            <div className="flex items-center gap-6">
+                                {/* SYNC INDICATOR */}
+                                <div className="hidden md:flex items-center gap-3 px-4 py-1.5 bg-slate-900 rounded-full border border-slate-800 shadow-inner">
+                                    <Signal size={14} className="text-cyan-400 animate-pulse" />
+                                    <span className="text-xs font-mono font-bold text-cyan-400 tracking-wider">ONLINE</span>
+                                    <div className="h-4 w-px bg-slate-700 mx-1"></div>
+                                    <BrandingLogo className="h-5 w-auto" />
+                                </div>
+
+                                <div className="flex items-center gap-4 text-right">
+                                    <div>
+                                        <div className="text-[10px] text-slate-400 uppercase tracking-wider">Zeit</div>
+                                        <div className="text-sm font-mono font-bold text-white">{currentTask.time}</div>
+                                    </div>
+                                    <div className="w-px h-8 bg-slate-800"></div>
+                                    <div>
+                                        <div className="text-[10px] text-slate-400 uppercase tracking-wider">Punkte</div>
+                                        <div className="text-sm font-mono font-bold text-indigo-400">{currentTask.points}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </header>
+
+                        {/* CONTENT STAGE */}
+                        <div className="flex-1 p-4 lg:p-10 max-w-7xl mx-auto w-full space-y-6 flex flex-col justify-center">
+
+                            {/* CUSTOM LAYOUTS: INTRO / OUTRO / TASK */}
+
+                            {/* 1. INTRO LAYOUT */}
+                            {isIntro ? (
+                                <div className="animate-fadeIn w-full max-w-4xl mx-auto text-center space-y-12 py-10">
+                                    <div className="relative inline-block group">
+                                        <div className="absolute inset-0 bg-indigo-500/20 blur-[60px] rounded-full group-hover:bg-indigo-500/30 transition-all duration-700"></div>
+                                        <BrandingLogo className="h-32 w-auto relative z-10" large={true} />
+                                    </div>
+
+                                    <div className="space-y-6">
+                                        <h2 className="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white via-indigo-200 to-slate-400 tracking-tight">
+                                            {currentTask.title}
+                                        </h2>
+                                        <p className="text-lg text-slate-400 font-light max-w-3xl mx-auto leading-relaxed">
+                                            {currentTask.scenario} <br />
+                                            {currentTask.description}
+                                        </p>
+                                    </div>
+
+                                    {/* INFO GRID */}
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-4xl mx-auto">
+                                        <div className="bg-slate-900/50 border border-slate-800 p-6 rounded-xl flex flex-col items-center gap-3">
+                                            <Clock className="text-indigo-400" />
+                                            <div className="font-bold text-white">90 Minuten</div>
+                                            <div className="text-xs text-slate-500 uppercase tracking-wider">Bearbeitungszeit</div>
+                                        </div>
+                                        <div className="bg-slate-900/50 border border-slate-800 p-6 rounded-xl flex flex-col items-center gap-3">
+                                            <Calculator className="text-indigo-400" />
+                                            <div className="font-bold text-white">GTR Erlaubt</div>
+                                            <div className="text-xs text-slate-500 uppercase tracking-wider">Hilfsmittel</div>
+                                        </div>
+                                        <div className="bg-slate-900/50 border border-slate-800 p-6 rounded-xl flex flex-col items-center gap-3">
+                                            <Layers className="text-indigo-400" />
+                                            <div className="font-bold text-white">3 Phasen</div>
+                                            <div className="text-xs text-slate-500 uppercase tracking-wider">Struktur</div>
+                                        </div>
+                                    </div>
+
+                                    <div className="pt-8">
+                                        <button
+                                            onClick={() => setActiveTab("1")}
+                                            className="group relative inline-flex items-center justify-center gap-3 px-8 py-4 bg-indigo-600 hover:bg-indigo-500 text-white rounded-full font-bold text-lg transition-all shadow-[0_0_20px_rgba(99,102,241,0.4)] hover:shadow-[0_0_30px_rgba(99,102,241,0.6)] animate-breathe"
+                                        >
+                                            <span>Klausur Starten</span>
+                                            <ArrowRight className="group-hover:translate-x-1 transition-transform" />
+                                        </button>
+                                    </div>
+
+                                    <div className="pt-12 text-slate-600 text-xs font-mono uppercase tracking-[0.2em] opacity-50">
+                                        © Jonas Lück • Promptedu Systems • All Rights Reserved
+                                    </div>
+                                </div>
+                            ) : isOutro ? (
+                                /* 2. OUTRO LAYOUT */
+                                <div className="animate-fadeIn w-full max-w-5xl mx-auto text-center space-y-12 py-10">
+                                    <div className="relative inline-block group">
+                                        <div className="absolute inset-0 bg-indigo-500/20 blur-[60px] rounded-full group-hover:bg-indigo-500/30 transition-all duration-700"></div>
+                                        <BrandingLogo className="h-32 w-auto relative z-10 animate-float" large={true} />
+                                    </div>
+
+                                    <div className="space-y-6">
+                                        <h2 className="text-4xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white via-indigo-200 to-slate-400 tracking-tight">
+                                            MISSION ACCOMPLISHED
+                                        </h2>
+                                        <p className="text-xl text-slate-400 font-light max-w-2xl mx-auto leading-relaxed">
+                                            {currentTask.scenario} <br />
+                                            Das Nexus Protokoll ist jetzt aktiviert. <br />
+                                            Werde Teil der nächsten Generation.
+                                        </p>
+                                    </div>
+
+                                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4 max-w-5xl mx-auto">
+                                        <a
+                                            href={currentTask.links.youtube}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="group relative p-1 rounded-2xl bg-gradient-to-b from-slate-700 to-slate-900 hover:from-red-600 hover:to-red-800 transition-all duration-300 shadow-xl hover:shadow-red-900/20 hover:-translate-y-1"
+                                        >
+                                            <div className="absolute inset-0 bg-red-600/20 blur-xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                                            <div className="relative bg-slate-950 rounded-xl p-6 h-full flex flex-col items-center gap-4 group-hover:bg-slate-900/90">
+                                                <Youtube size={32} className="text-red-500 group-hover:scale-110 transition-transform" />
+                                                <div>
+                                                    <div className="font-bold text-white text-lg">YouTube Kanal</div>
+                                                    <div className="text-slate-500 text-xs group-hover:text-slate-300">Video-Datenbank 2026</div>
+                                                </div>
+                                            </div>
+                                        </a>
+
+                                        <a
+                                            href={currentTask.links.website}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="group relative p-1 rounded-2xl bg-gradient-to-b from-slate-700 to-slate-900 hover:from-indigo-500 hover:to-indigo-700 transition-all duration-300 shadow-xl hover:shadow-indigo-900/20 hover:-translate-y-1"
+                                        >
+                                            <div className="absolute inset-0 bg-indigo-600/20 blur-xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                                            <div className="relative bg-slate-950 rounded-xl p-6 h-full flex flex-col items-center gap-4 group-hover:bg-slate-900/90">
+                                                <Globe size={32} className="text-indigo-400 group-hover:scale-110 transition-transform" />
+                                                <div>
+                                                    <div className="font-bold text-white text-lg">Offizielle Website</div>
+                                                    <div className="text-slate-500 text-xs group-hover:text-slate-300">Promptedu.de</div>
+                                                </div>
+                                            </div>
+                                        </a>
+
+                                        <a
+                                            href={currentTask.links.bwl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="group relative p-1 rounded-2xl bg-gradient-to-b from-slate-700 to-slate-900 hover:from-cyan-500 hover:to-cyan-700 transition-all duration-300 shadow-xl hover:shadow-cyan-900/20 hover:-translate-y-1"
+                                        >
+                                            <div className="absolute inset-0 bg-cyan-600/20 blur-xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                                            <div className="relative bg-slate-950 rounded-xl p-6 h-full flex flex-col items-center gap-4 group-hover:bg-slate-900/90">
+                                                <Briefcase size={32} className="text-cyan-400 group-hover:scale-110 transition-transform" />
+                                                <div>
+                                                    <div className="font-bold text-white text-lg">BWL Protokoll</div>
+                                                    <div className="text-slate-500 text-xs group-hover:text-slate-300">Wirtschafts-Modul</div>
+                                                </div>
+                                            </div>
+                                        </a>
+
+                                        <a
+                                            href={currentTask.links.survey}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="group relative p-1 rounded-2xl bg-gradient-to-b from-slate-700 to-slate-900 hover:from-emerald-500 hover:to-emerald-700 transition-all duration-300 shadow-xl hover:shadow-emerald-900/20 hover:-translate-y-1"
+                                        >
+                                            <div className="absolute inset-0 bg-emerald-600/20 blur-xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                                            <div className="relative bg-slate-950 rounded-xl p-6 h-full flex flex-col items-center gap-4 group-hover:bg-slate-900/90">
+                                                <MessageSquare size={32} className="text-emerald-400 group-hover:scale-110 transition-transform" />
+                                                <div>
+                                                    <div className="font-bold text-white text-lg">Feedback</div>
+                                                    <div className="text-slate-500 text-xs group-hover:text-slate-300">Umfrage teilnehmen</div>
+                                                </div>
+                                            </div>
+                                        </a>
+                                    </div>
+
+                                    <div className="pt-12 text-slate-600 text-xs font-mono opacity-50 flex flex-col gap-2 items-center">
+                                        <div className="tracking-[0.2em] uppercase">© Jonas Lück • Promptedu Systems • All Rights Reserved</div>
+                                        <a href={`mailto:${currentTask.links.email}`} className="flex items-center gap-2 hover:text-indigo-400 transition-colors">
+                                            <Mail size={12} /> {currentTask.links.email}
+                                        </a>
+                                    </div>
+                                </div>
+                            ) : (
+                                /* 3. STANDARD TASK LAYOUT */
+                                <>
+                                    <div className="animate-fadeIn">
+                                        <div className="flex flex-wrap gap-2 mb-4">
+                                            <span className="px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">{currentTask.part}</span>
+                                            <span className="px-3 py-1 rounded-full text-xs font-bold bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">Aufgabe {currentTask.id}</span>
+                                        </div>
+                                        <h2 className="text-3xl md:text-4xl font-bold text-white mb-2">{currentTask.title}</h2>
+                                        <p className="text-slate-400 font-light hidden sm:block">Analysis / Integralrechnung / Anwendung</p>
+                                    </div>
+
+                                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                        {/* LEFT: SCENARIO */}
+                                        <GlassCard className="p-8 border-l-4 border-l-indigo-500 relative group min-h-[300px]">
+                                            <button
+                                                onClick={() => setZoomContent('scenario')}
+                                                className="absolute top-4 right-4 text-slate-500 hover:text-white transition-colors p-2"
+                                            >
+                                                <Maximize2 size={20} />
+                                            </button>
+                                            <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-indigo-300 mb-6">
+                                                <Sigma size={14} /> Aufgabenstellung
+                                            </h3>
+                                            <div className="text-xl text-slate-200 font-mono leading-relaxed whitespace-pre-wrap">
+                                                {currentTask.scenario}
+                                            </div>
+                                        </GlassCard>
+
+                                        {/* RIGHT: TASKS & INTERACTION */}
+                                        <GlassCard className="p-8 border-l-4 border-l-cyan-450 relative min-h-[300px] flex flex-col">
+                                            <button
+                                                onClick={() => setZoomContent('tasks')}
+                                                className="absolute top-4 right-4 text-slate-500 hover:text-white transition-colors p-2"
+                                            >
+                                                <Maximize2 size={20} />
+                                            </button>
+
+                                            <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-cyan-400 mb-6">
+                                                <Calculator size={14} /> Rechenaufträge
+                                            </h3>
+
+                                            <ul className="space-y-4 flex-1">
+                                                {currentTask.tasks.map((task, i) => (
+                                                    <li key={i} className="flex gap-4">
+                                                        <span className="flex-shrink-0 w-6 h-6 rounded bg-slate-800 text-cyan-400 flex items-center justify-center text-xs font-mono font-bold border border-slate-700 mt-1">{String.fromCharCode(97 + i)}</span>
+                                                        <span className="text-lg text-slate-300 font-light">{task}</span>
+                                                    </li>
+                                                ))}
+                                            </ul>
+
+                                            {/* HYBRID INTERACTION ENGINE */}
+                                            {currentTask.interactive && (
+                                                <InteractiveInput
+                                                    interactive={currentTask.interactive}
+                                                    status={currentStatus}
+                                                    onSolved={() => handleStatusChange(currentTask.id, 'solved')}
+                                                    onReveal={() => handleStatusChange(currentTask.id, 'revealed')}
+                                                />
+                                            )}
+
+                                            {/* AUTOMATIC SOLUTION REVEAL */}
+                                            {(!currentTask.interactive || currentStatus) && (
+                                                <div className="mt-6 pt-6 border-t border-slate-800/50 animate-reveal">
+                                                    <div className={`p-6 rounded-lg border ${currentStatus === 'revealed' ? 'bg-amber-950/10 border-amber-500/20' : 'bg-emerald-950/10 border-emerald-500/20'}`}>
+                                                        <div className="flex items-center gap-2 mb-4">
+                                                            <Unlock size={16} className={currentStatus === 'revealed' ? 'text-amber-400' : 'text-emerald-400'} />
+                                                            <span className={`text-xs font-bold uppercase tracking-widest ${currentStatus === 'revealed' ? 'text-amber-400' : 'text-emerald-400'}`}>
+                                                                Vollständiger Lösungsweg
+                                                            </span>
+                                                        </div>
+                                                        <pre className="whitespace-pre-wrap font-mono text-slate-300 text-sm leading-loose">
+                                                            {currentTask.solution}
+                                                        </pre>
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </GlassCard>
+                                    </div>
+
+                                    {/* FOOTER */}
+                                    <footer className="mt-auto py-8 text-center border-t border-slate-800/50">
+                                        <p className="text-[10px] text-slate-600 font-mono uppercase tracking-[0.3em]">
+                                            {EXAM_META.motto}
+                                        </p>
+                                    </footer>
+                                </>
+                            )}
+
+                        </div>
+                    </main>
+
+                    {/* MODAL CONTENT RENDERER */}
+                    <FocusModal
+                        isOpen={!!zoomContent}
+                        onClose={() => setZoomContent(null)}
+                        title={zoomContent === 'scenario' ? "SZENARIO / DATEN" : "ARBEITSAUFTRÄGE"}
+                    >
+                        {zoomContent === 'scenario' && (
+                            <div className="space-y-6">
+                                <p className="text-3xl font-mono leading-relaxed text-slate-200 whitespace-pre-wrap">{currentTask.scenario}</p>
+                            </div>
+                        )}
+                        {zoomContent === 'tasks' && (
+                            <ul className="space-y-8">
+                                {currentTask.tasks.map((task, i) => (
+                                    <li key={i} className="flex gap-6 items-start">
+                                        <span className="flex-shrink-0 w-12 h-12 rounded-lg bg-slate-800 text-cyan-400 flex items-center justify-center text-xl font-mono font-bold border border-slate-700">{String.fromCharCode(97 + i)}</span>
+                                        <span className="text-3xl text-slate-200 font-light leading-tight">{task}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </FocusModal>
+
+                </div>
+            );
+        }
+
+        const root = createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+
+</html>
